@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnglishUp — Apprends l'anglais</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #16243F; --navy-light: #233556; --cream: #F8F6F1; --cream-dark: #EAE5DB;
+    --yellow: #F5C842; --yellow-dark: #D4A820; --green: #3FAE7D; --red: #DD5757;
+    --blue-soft: #4A90D9; --teal: #0E8A8A; --teal-dark: #0A6E6E; --teal-light: #E3F4F4;
+    --text: #16243F; --text-light: #6B7A99; --white: #FFFFFF;
+    --shadow: 0 6px 24px rgba(22,36,63,0.10); --shadow-lg: 0 12px 40px rgba(22,36,63,0.16);
+    --radius: 18px; --radius-sm: 12px; --accent: var(--yellow); --accent-dark: var(--yellow-dark);
+  }
+  body.pro-mode { --accent: var(--teal); --accent-dark: var(--teal-dark); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; overflow-x: hidden; transition: background 0.4s; }
+  body.pro-mode { background: #EEF5F5; }
+  .header { background: var(--navy); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 16px rgba(0,0,0,0.22); }
+  .logo { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.5rem; color: var(--accent); letter-spacing: -0.5px; transition: color 0.4s; }
+  .logo span { color: var(--white); }
+  .xp-bar-header { display: flex; align-items: center; gap: 9px; background: var(--navy-light); padding: 7px 14px; border-radius: 50px; }
+  .xp-text { font-family: 'Nunito', sans-serif; font-weight: 800; color: var(--accent); font-size: 0.9rem; min-width: 54px; transition: color 0.4s; }
+  .xp-track { width: 80px; height: 7px; background: rgba(255,255,255,0.15); border-radius: 99px; overflow: hidden; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #ffe492); border-radius: 99px; transition: width 0.6s ease; }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px 16px 110px; }
+  .level-selector { display: flex; gap: 8px; background: var(--white); padding: 6px; border-radius: 50px; box-shadow: var(--shadow); margin-bottom: 22px; border: 1px solid rgba(22,36,63,0.05); }
+  .level-btn { flex: 1; padding: 11px 8px; border: none; background: transparent; border-radius: 50px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem; color: var(--text-light); cursor: pointer; transition: all 0.25s; white-space: nowrap; }
+  .level-btn.active { color: var(--white); box-shadow: 0 4px 14px rgba(22,36,63,0.25); }
+  .level-btn[data-level="a1"].active { background: var(--navy); }
+  .level-btn[data-level="b1"].active { background: var(--blue-soft); box-shadow: 0 4px 14px rgba(74,144,217,0.4); }
+  .level-btn[data-level="pro"].active { background: var(--teal); box-shadow: 0 4px 14px rgba(14,138,138,0.4); }
+  .welcome-banner { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%); border-radius: var(--radius); padding: 26px 26px 22px; margin-bottom: 24px; position: relative; overflow: hidden; transition: background 0.4s; }
+  body.pro-mode .welcome-banner { background: linear-gradient(135deg, #0A4F5E 0%, #0E8A8A 100%); }
+  .welcome-banner::after { content: '\01F1EC\01F1E7'; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 3.6rem; opacity: 0.22; }
+  body.pro-mode .welcome-banner::after { content: '\2693'; }
+  .welcome-banner h1 { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.45rem; color: var(--white); margin-bottom: 5px; }
+  .welcome-banner p { color: rgba(255,255,255,0.72); font-size: 0.87rem; line-height: 1.5; max-width: 90%; }
+  .level-badge { display: inline-block; background: var(--accent); color: var(--navy); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.72rem; padding: 3px 11px; border-radius: 99px; margin-bottom: 10px; letter-spacing: 0.5px; text-transform: uppercase; transition: background 0.4s; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 22px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex-shrink: 0; padding: 10px 16px; border-radius: 99px; border: 2px solid var(--cream-dark); background: var(--white); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.83rem; color: var(--text-light); cursor: pointer; transition: all 0.2s; }
+  .tab:hover { border-color: var(--navy); color: var(--navy); }
+  .tab.active { background: var(--navy); border-color: var(--navy); color: var(--white); box-shadow: 0 4px 12px rgba(22,36,63,0.3); }
+  body.pro-mode .tab.active { background: var(--teal); border-color: var(--teal); }
+  .module { display: none; animation: fadeUp 0.4s ease; }
+  .module.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .card { background: var(--white); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid rgba(22,36,63,0.05); }
+  .card-title { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.08rem; color: var(--navy); margin-bottom: 16px; }
+  .word-display { text-align: center; padding: 18px 0; }
+  .word-english { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 2.6rem; color: var(--navy); line-height: 1.1; }
+  .word-phonetic { color: var(--text-light); font-size: 0.95rem; margin: 6px 0; font-style: italic; }
+  .word-category { display: inline-block; background: var(--cream-dark); color: var(--text-light); font-size: 0.7rem; font-weight: 700; padding: 3px 11px; border-radius: 99px; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .word-translation { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--blue-soft); margin-bottom: 8px; opacity: 0; transition: opacity 0.4s; }
+  .word-translation.visible { opacity: 1; }
+  .word-example { background: var(--cream); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 0.92rem; color: var(--text); line-height: 1.6; margin-top: 14px; opacity: 0; transition: opacity 0.4s; text-align: left; }
+  .word-example.visible { opacity: 1; }
+  .word-example em { color: var(--navy); font-weight: 700; font-style: normal; }
+  .vocab-controls { display: flex; gap: 10px; margin-top: 18px; justify-content: center; flex-wrap: wrap; }
+  .btn { padding: 12px 22px; border-radius: 99px; border: none; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.88rem; cursor: pointer; transition: all 0.2s; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--navy); color: var(--white); }
+  .btn-primary:hover { background: var(--navy-light); box-shadow: 0 4px 12px rgba(22,36,63,0.3); }
+  body.pro-mode .btn-primary { background: var(--teal); }
+  body.pro-mode .btn-primary:hover { background: var(--teal-dark); }
+  .btn-accent { background: var(--accent); color: var(--navy); }
+  .btn-accent:hover { background: var(--accent-dark); }
+  .btn-ghost { background: transparent; color: var(--text-light); border: 2px solid var(--cream-dark); }
+  .btn-ghost:hover { border-color: var(--navy); color: var(--navy); }
+  .progress-dots { display: flex; justify-content: center; gap: 5px; margin-top: 16px; flex-wrap: wrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cream-dark); transition: all 0.3s; }
+  .dot.active { background: var(--navy); width: 20px; border-radius: 4px; }
+  body.pro-mode .dot.active { background: var(--teal); }
+  .dot.done { background: var(--green); }
+  .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+  .vocab-chip { background: var(--cream); border: 2px solid var(--cream-dark); border-radius: var(--radius-sm); padding: 12px; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .vocab-chip:hover { border-color: var(--navy); background: var(--white); }
+  .vocab-chip.learned { border-color: var(--green); background: rgba(63,174,125,0.08); }
+  .vocab-chip-en { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.92rem; color: var(--navy); }
+  .vocab-chip-fr { font-size: 0.78rem; color: var(--text-light); margin-top: 3px; }
+  .empty-hint { text-align: center; color: var(--text-light); font-size: 0.85rem; padding: 16px; font-style: italic; }
+  .quiz-question { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.25rem; color: var(--navy); margin-bottom: 6px; line-height: 1.4; }
+  .quiz-hint { font-size: 0.83rem; color: var(--text-light); margin-bottom: 18px; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quiz-option { padding: 14px 16px; border-radius: var(--radius-sm); border: 2px solid var(--cream-dark); background: var(--white); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.93rem; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .quiz-option:hover:not(.disabled) { border-color: var(--navy); background: var(--cream); }
+  .quiz-option.correct { border-color: var(--green); background: rgba(63,174,125,0.12); color: var(--green); }
+  .quiz-option.wrong { border-color: var(--red); background: rgba(221,87,87,0.12); color: var(--red); }
+  .quiz-option.disabled { cursor: default; }
+  .quiz-feedback { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.88rem; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.good { background: rgba(63,174,125,0.1); color: var(--green); border: 1px solid rgba(63,174,125,0.3); }
+  .quiz-feedback.bad { background: rgba(221,87,87,0.1); color: var(--red); border: 1px solid rgba(221,87,87,0.3); }
+  .score-display { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--cream); border-radius: var(--radius-sm); margin-bottom: 18px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.88rem; color: var(--text-light); }
+  .score-val { color: var(--navy); font-weight: 900; font-size: 1.05rem; }
+  .audio-player { background: linear-gradient(135deg, var(--navy), var(--navy-light)); border-radius: var(--radius); padding: 24px; text-align: center; margin-bottom: 16px; color: var(--white); transition: background 0.4s; }
+  body.pro-mode .audio-player { background: linear-gradient(135deg, #0A4F5E, #0E8A8A); }
+  .audio-phrase { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.4rem; margin-bottom: 8px; opacity: 0; transition: opacity 0.4s; line-height: 1.3; }
+  .audio-phrase.reveal { opacity: 1; }
+  .audio-wave { display: flex; align-items: center; justify-content: center; gap: 4px; height: 40px; margin: 16px 0; }
+  .wave-bar { width: 4px; border-radius: 2px; background: rgba(255,255,255,0.4); transition: height 0.15s ease; }
+  .audio-player.playing .wave-bar { animation: wave 0.6s ease-in-out infinite alternate; }
+  @keyframes wave { from { height: 6px; background: rgba(255,255,255,0.4); } to { height: 32px; background: var(--accent); } }
+  .wave-bar:nth-child(2){animation-delay:.1s}.wave-bar:nth-child(3){animation-delay:.2s}.wave-bar:nth-child(4){animation-delay:.05s}.wave-bar:nth-child(5){animation-delay:.15s}.wave-bar:nth-child(6){animation-delay:.25s}.wave-bar:nth-child(7){animation-delay:.08s}.wave-bar:nth-child(8){animation-delay:.18s}
+  .audio-translation { font-size: 0.92rem; color: rgba(255,255,255,0.72); opacity: 0; transition: opacity 0.4s; margin-top: 8px; }
+  .audio-translation.reveal { opacity: 1; }
+  .speed-badge { display: inline-block; background: rgba(255,255,255,0.15); color: var(--white); font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; margin-bottom: 12px; }
+  .listen-options { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+  .grammar-rule { background: linear-gradient(135deg, #EEF2FF, #E8F4FD); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 14px; border-left: 4px solid var(--blue-soft); }
+  body.pro-mode .grammar-rule { background: linear-gradient(135deg, #E3F4F4, #DCF0F0); border-left-color: var(--teal); }
+  .grammar-rule-title { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.98rem; color: var(--navy); margin-bottom: 8px; }
+  .grammar-rule p { font-size: 0.86rem; line-height: 1.6; color: #3a4a6b; }
+  .grammar-example { background: var(--white); border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 0.86rem; }
+  .grammar-example .en { font-family: 'Nunito', sans-serif; font-weight: 700; color: var(--navy); }
+  .grammar-example .fr { color: var(--text-light); font-size: 0.8rem; }
+  .fill-blank-input { width: 100%; padding: 14px 16px; border-radius: var(--radius-sm); border: 2px solid var(--cream-dark); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 1rem; background: var(--white); color: var(--navy); margin: 12px 0; transition: border-color 0.2s; outline: none; }
+  .fill-blank-input:focus { border-color: var(--navy); }
+  .fill-blank-input.correct { border-color: var(--green); background: rgba(63,174,125,0.06); }
+  .fill-blank-input.wrong { border-color: var(--red); background: rgba(221,87,87,0.06); }
+  .phrase-category { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin: 20px 0 10px; }
+  .phrase-item { background: var(--white); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 12px; border: 1px solid rgba(22,36,63,0.06); cursor: pointer; transition: all 0.2s; position: relative; }
+  .phrase-item:hover { border-color: var(--navy); box-shadow: var(--shadow); }
+  .phrase-speak-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--navy); color: var(--white); font-size: 0.95rem; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+  body.pro-mode .phrase-speak-btn { background: var(--teal); }
+  .phrase-speak-btn:hover { background: var(--accent); color: var(--navy); }
+  .phrase-text-en { font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.93rem; color: var(--navy); padding-right: 24px; }
+  .phrase-text-fr { font-size: 0.8rem; color: var(--text-light); margin-top: 2px; }
+  .phrase-saved { position: absolute; right: 12px; top: 14px; font-size: 1.05rem; cursor: pointer; opacity: 0.35; transition: opacity 0.2s; }
+  .phrase-saved:hover, .phrase-saved.active { opacity: 1; }
+  .gloss-item { background: var(--teal-light); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 8px; border-left: 4px solid var(--teal); cursor: pointer; }
+  .gloss-term { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.98rem; color: var(--teal-dark); }
+  .gloss-abbr { background: var(--teal); color: white; font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; margin-left: 6px; }
+  .gloss-fr { font-size: 0.85rem; color: var(--navy); font-weight: 600; margin-top: 3px; }
+  .gloss-def { font-size: 0.82rem; color: var(--text-light); margin-top: 4px; line-height: 1.5; }
+  .email-card { background: var(--cream); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 14px; border: 1px solid rgba(22,36,63,0.06); }
+  .email-title { font-family: 'Nunito', sans-serif; font-weight: 800; color: var(--teal-dark); margin-bottom: 6px; }
+  .email-subject { font-size: 0.8rem; color: var(--text-light); font-style: italic; margin-bottom: 10px; border-bottom: 1px dashed var(--cream-dark); padding-bottom: 8px; }
+  .email-line { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .email-line button { border: none; background: none; cursor: pointer; font-size: 0.85rem; flex-shrink: 0; opacity: 0.6; }
+  .email-line span { font-size: 0.86rem; color: var(--navy); line-height: 1.5; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--white); border-radius: var(--radius); padding: 18px 14px; text-align: center; border: 1px solid rgba(22,36,63,0.06); box-shadow: var(--shadow); }
+  .stat-number { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.9rem; color: var(--navy); line-height: 1; }
+  .stat-label { font-size: 0.72rem; color: var(--text-light); margin-top: 4px; font-weight: 500; }
+  .streak-display { background: linear-gradient(135deg, #FFF8E0, #FFF0B0); border: 2px solid var(--yellow); border-radius: var(--radius); padding: 20px; text-align: center; margin-bottom: 16px; }
+  .streak-num { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 2.8rem; color: var(--navy); line-height: 1; }
+  .streak-label { font-size: 0.88rem; color: var(--text-light); margin-top: 4px; }
+  .progress-section { margin-bottom: 18px; }
+  .progress-label { display: flex; justify-content: space-between; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.86rem; color: var(--navy); margin-bottom: 6px; }
+  .progress-bar { height: 12px; background: var(--cream-dark); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--blue-soft), #67b3f0); transition: width 1s ease; }
+  .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; overflow: hidden; }
+  .confetti-piece { position: absolute; width: 10px; height: 10px; border-radius: 2px; animation: confettiFall 1.5s ease-out forwards; }
+  @keyframes confettiFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--navy); color: var(--white); padding: 12px 24px; border-radius: 99px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.93rem; z-index: 200; transition: transform 0.3s ease; white-space: nowrap; box-shadow: var(--shadow-lg); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .mascot { position: fixed; bottom: 18px; left: 16px; z-index: 250; display: flex; align-items: flex-end; gap: 8px; max-width: 70%; }
+  .mascot-char { width: 84px; height: 84px; border-radius: 50%; background: var(--white); box-shadow: var(--shadow-lg); display: flex; align-items: center; justify-content: center; font-size: 3rem; cursor: pointer; border: 4px solid var(--accent); animation: bob 3s ease-in-out infinite; flex-shrink: 0; transition: border-color 0.4s; }
+  .mascot-char:active { transform: scale(0.92); }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .mascot-bubble { max-width: 230px; background: var(--white); border: 1px solid rgba(22,36,63,0.1); box-shadow: var(--shadow-lg); border-radius: 16px 16px 16px 4px; padding: 12px 15px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.86rem; color: var(--navy); opacity: 0; transform: translateY(8px) scale(0.95); transition: all 0.3s; pointer-events: none; line-height: 1.4; }
+  .mascot-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+  @media (max-width: 600px) { .quiz-options { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: 1fr 1fr; } .word-english { font-size: 2.1rem; } .level-btn { font-size: 0.74rem; padding: 10px 4px; } }
+</style>
+</head>
+<body>
+<div class="confetti-container" id="confetti"></div>
+<header class="header">
+  <div class="logo">English<span>Up</span></div>
+  <div class="xp-bar-header"><span>⚡</span><div class="xp-text" id="xp-text">0 XP</div><div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div></div>
+</header>
+<div class="container">
+  <div class="level-selector">
+    <button class="level-btn active" data-level="a1" onclick="setLevel('a1')">🌱 A1 · A2</button>
+    <button class="level-btn" data-level="b1" onclick="setLevel('b1')">🚀 B1</button>
+    <button class="level-btn" data-level="pro" onclick="setLevel('pro')">💼 Travail</button>
+  </div>
+  <div class="welcome-banner">
+    <div class="level-badge" id="welcome-badge"></div>
+    <h1 id="welcome-title"></h1>
+    <p id="welcome-text"></p>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="module-vocab" class="module active">
+    <div class="card">
+      <div class="card-title">📚 Carte du jour — Thème : <span id="vocab-theme"></span></div>
+      <div class="word-display">
+        <div class="word-category" id="v-cat"></div>
+        <div class="word-english" id="v-word"></div>
+        <div class="word-phonetic" id="v-phon"></div>
+        <div class="word-translation" id="v-trans"></div>
+        <div class="word-example" id="v-ex"><em id="v-ex-en"></em><br><span id="v-ex-fr" style="color:var(--text-light);font-size:0.82rem;"></span></div>
+      </div>
+      <div class="progress-dots" id="v-dots"></div>
+      <div class="vocab-controls">
+        <button class="btn btn-ghost" onclick="revealTranslation()">👁 Traduction</button>
+        <button class="btn btn-primary" onclick="nextVocab()">Suivant →</button>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">🗂 Mots appris (ce niveau)</div><div class="vocab-grid" id="vocab-learned-grid"></div><div class="empty-hint" id="vocab-empty" style="display:none;">Aucun mot encore. Clique sur "Suivant" pour commencer !</div></div>
+  </div>
+  <div id="module-glossary" class="module">
+    <div class="card"><div class="card-title">📖 Glossaire métier — Documentation Import</div><p style="font-size:0.85rem;color:var(--text-light);margin-bottom:14px;">Les termes essentiels du transport maritime. Clique sur un terme pour la prononciation.</p><div id="glossary-list"></div></div>
+  </div>
+  <div id="module-quiz" class="module">
+    <div class="card">
+      <div class="score-display"><span>Score</span><span class="score-val" id="quiz-score">0 / 0</span><span id="quiz-streak-display">🔥 0</span></div>
+      <div class="card-title">🎯 Question <span id="quiz-num">1</span></div>
+      <div class="quiz-question" id="quiz-q"></div>
+      <div class="quiz-hint" id="quiz-hint"></div>
+      <div class="quiz-options" id="quiz-opts"></div>
+      <div class="quiz-feedback" id="quiz-fb"></div>
+      <div style="margin-top:16px;text-align:center;"><button class="btn btn-primary" id="next-quiz-btn" onclick="nextQuiz()" style="display:none;">Question suivante →</button><button class="btn btn-accent" id="restart-quiz-btn" onclick="restartQuiz()" style="display:none;">🔄 Recommencer</button></div>
+    </div>
+  </div>
+  <div id="module-listen" class="module">
+    <div class="card">
+      <div class="card-title">🎧 Compréhension orale</div>
+      <p style="font-size:0.85rem;color:var(--text-light);margin-bottom:16px;">Écoute, essaie de comprendre, choisis la phrase entendue, puis révèle.</p>
+      <div class="audio-player" id="audio-player">
+        <div class="speed-badge">🔊 Accent britannique</div>
+        <div class="audio-wave"><div class="wave-bar" style="height:10px"></div><div class="wave-bar" style="height:20px"></div><div class="wave-bar" style="height:14px"></div><div class="wave-bar" style="height:28px"></div><div class="wave-bar" style="height:16px"></div><div class="wave-bar" style="height:22px"></div><div class="wave-bar" style="height:12px"></div><div class="wave-bar" style="height:18px"></div></div>
+        <div class="audio-phrase" id="audio-phrase">???</div>
+        <div class="audio-translation" id="audio-trans">???</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:8px;"><button class="btn btn-primary" onclick="speakPhrase(false)">🔊 Écouter</button><button class="btn btn-ghost" onclick="speakPhrase(true)">🐢 Lentement</button><button class="btn btn-ghost" onclick="revealPhrase()">👁 Voir</button><button class="btn btn-accent" onclick="nextPhrase()">Suivant →</button></div>
+      <div class="listen-options" id="listen-opts"></div>
+    </div>
+  </div>
+  <div id="module-grammar" class="module">
+    <div class="card"><div class="card-title">✏️ Règles essentielles</div><div id="grammar-rules"></div></div>
+    <div class="card"><div class="card-title">✏️ Exercice — Complète / Traduis</div><p class="quiz-question" id="grammar-q"></p><p class="quiz-hint" id="grammar-hint"></p><input type="text" class="fill-blank-input" id="grammar-input" placeholder="Écris ta réponse en anglais..." onkeydown="if(event.key==='Enter')checkGrammar()"><div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="checkGrammar()">Vérifier ✓</button><button class="btn btn-ghost" onclick="nextGrammarEx()">Passer →</button></div><div class="quiz-feedback" id="grammar-fb" style="margin-top:12px;"></div></div>
+  </div>
+  <div id="module-phrases" class="module">
+    <div class="card"><div class="card-title">💬 Phrases utiles</div><p style="font-size:0.84rem;color:var(--text-light);margin-bottom:4px;">Clique sur 🔊 pour la prononciation · ⭐ pour sauvegarder.</p><div id="phrases-container"></div></div>
+  </div>
+  <div id="module-emails" class="module">
+    <div class="card"><div class="card-title">📧 Modèles d'emails professionnels</div><p style="font-size:0.85rem;color:var(--text-light);margin-bottom:14px;">Emails types prêts à adapter pour la documentation import. Clique sur 🔊 pour écouter une phrase.</p><div id="emails-container"></div></div>
+  </div>
+  <div id="module-progress" class="module">
+    <div class="streak-display"><div style="font-size:1.9rem;margin-bottom:4px;">🔥</div><div class="streak-num" id="streak-num">1</div><div class="streak-label">jour(s) de suite</div></div>
+    <div class="stats-grid"><div class="stat-card"><div class="stat-number" id="stat-words">0</div><div class="stat-label">Mots vus</div></div><div class="stat-card"><div class="stat-number" id="stat-quiz">0</div><div class="stat-label">Quiz réussis</div></div><div class="stat-card"><div class="stat-number" id="stat-xp">0</div><div class="stat-label">XP total</div></div></div>
+    <div class="card">
+      <div class="card-title">📊 Progression — niveau <span id="prog-level-name"></span></div>
+      <div class="progress-section"><div class="progress-label"><span>📚 Vocabulaire</span><span id="p-vocab">0%</span></div><div class="progress-bar"><div class="progress-fill" id="pf-vocab" style="width:0%"></div></div></div>
+      <div class="progress-section"><div class="progress-label"><span>🎯 Quiz</span><span id="p-quiz">0%</span></div><div class="progress-bar"><div class="progress-fill" id="pf-quiz" style="width:0%"></div></div></div>
+      <div class="progress-section"><div class="progress-label"><span>🎧 Écoute</span><span id="p-listen">0%</span></div><div class="progress-bar"><div class="progress-fill" id="pf-listen" style="width:0%"></div></div></div>
+      <div class="progress-section"><div class="progress-label"><span>✏️ Grammaire</span><span id="p-grammar">0%</span></div><div class="progress-bar"><div class="progress-fill" id="pf-grammar" style="width:0%"></div></div></div>
+    </div>
+    <div class="card"><div class="card-title">🏅 Badges</div><div id="badges-container" style="display:flex;gap:12px;flex-wrap:wrap;"></div></div>
+  </div>
+</div>
+<div class="mascot"><div class="mascot-char" id="mascot-char" onclick="mascotSay(pick(MSG.idle))">🦉</div><div class="mascot-bubble" id="mascot-bubble"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = {
+  a1: {
+    name: "A1 · A2", badge: "🌱 Débutant A1 → A2",
+    welcomeTitle: "Bonjour Farrah ! Prête à apprendre ? 👋",
+    welcomeText: "Vocabulaire · Quiz · Écoute · Grammaire · Phrases utiles<br>Avance à ton rythme, chaque leçon compte.",
+    tabs: [['vocab','📚 Vocab'],['quiz','🎯 Quiz'],['listen','🎧 Écoute'],['grammar','✏️ Grammaire'],['phrases','💬 Phrases'],['progress','📊 Progrès']],
+    vocab: [
+      {word:'to eat',phon:'/tuː iːt/',trans:'manger',cat:'Verbe',theme:'Quotidien',exEn:'I eat breakfast every morning.',exFr:'Je mange le petit-déjeuner chaque matin.'},
+      {word:'beautiful',phon:'/ˈbjuːtɪfl/',trans:'beau / belle',cat:'Adjectif',theme:'Quotidien',exEn:'The sky is beautiful today.',exFr:"Le ciel est beau aujourd'hui."},
+      {word:'to work',phon:'/tuː wɜːk/',trans:'travailler',cat:'Verbe',theme:'Travail',exEn:'She works in an office.',exFr:'Elle travaille dans un bureau.'},
+      {word:'friend',phon:'/frɛnd/',trans:'ami(e)',cat:'Nom',theme:'Quotidien',exEn:'He is my best friend.',exFr:"C'est mon meilleur ami."},
+      {word:'to buy',phon:'/tuː baɪ/',trans:'acheter',cat:'Verbe',theme:'Shopping',exEn:'I want to buy a new phone.',exFr:'Je veux acheter un nouveau téléphone.'},
+      {word:'happy',phon:'/ˈhæpi/',trans:'heureux / heureuse',cat:'Adjectif',theme:'Émotions',exEn:'I feel happy today!',exFr:"Je me sens heureuse aujourd'hui !"},
+      {word:'to sleep',phon:'/tuː sliːp/',trans:'dormir',cat:'Verbe',theme:'Quotidien',exEn:'I sleep eight hours a night.',exFr:'Je dors huit heures par nuit.'},
+      {word:'house',phon:'/haʊs/',trans:'maison',cat:'Nom',theme:'Maison',exEn:'My house has a big garden.',exFr:'Ma maison a un grand jardin.'},
+      {word:'to help',phon:'/tuː hɛlp/',trans:'aider',cat:'Verbe',theme:'Quotidien',exEn:'Can you help me, please?',exFr:"Pouvez-vous m'aider, s'il vous plaît ?"},
+      {word:'important',phon:'/ɪmˈpɔːtənt/',trans:'important(e)',cat:'Adjectif',theme:'Quotidien',exEn:'Health is very important.',exFr:'La santé est très importante.'},
+      {word:'to learn',phon:'/tuː lɜːn/',trans:'apprendre',cat:'Verbe',theme:'Éducation',exEn:'I learn English every day.',exFr:"J'apprends l'anglais chaque jour."},
+      {word:'water',phon:'/ˈwɔːtə/',trans:'eau',cat:'Nom',theme:'Quotidien',exEn:'Can I have a glass of water?',exFr:"Puis-je avoir un verre d'eau ?"},
+    ],
+    quiz: [
+      {q:"Comment dit-on « bonjour » ?",hint:"Salutation",opts:["Hello","Goodbye","Please","Sorry"],ans:0},
+      {q:"Que signifie « beautiful » ?",hint:"Adjectif",opts:["Laid","Beau / Belle","Petit","Rapide"],ans:1},
+      {q:"Complète : « She ___ in an office. »",hint:"to work, sujet she",opts:["work","worked","works","is work"],ans:2},
+      {q:"Que signifie « I don't understand » ?",hint:"Très utile !",opts:["Je comprends","Je ne comprends pas","J'ai besoin d'aide","Je parle anglais"],ans:1},
+      {q:"Comment demander le prix ?",hint:"Shopping",opts:["Where is it?","How much is it?","What is it?","When is it?"],ans:1},
+      {q:"Que signifie « friend » ?",hint:"Relation",opts:["Ennemi","Collègue","Ami(e)","Famille"],ans:2},
+      {q:"Complète : « I ___ happy. »",hint:"to be, sujet I",opts:["are","am","is","be"],ans:1},
+      {q:"Comment dit-on « s'il vous plaît » ?",hint:"Politesse",opts:["Sorry","Thank you","Please","Excuse me"],ans:2},
+      {q:"Que signifie « to sleep » ?",hint:"Action nocturne",opts:["Manger","Dormir","Courir","Lire"],ans:1},
+      {q:"Comment dit-on « merci » ?",hint:"Politesse",opts:["Please","Thank you","Sorry","Welcome"],ans:1},
+    ],
+    listen: [
+      {phrase:"Good morning! How are you?",trans:"Bonjour ! Comment allez-vous ?",opts:["Good morning! How are you?","Good evening! Who are you?","Goodbye! Are you well?","Hello! What time is it?"],ans:0},
+      {phrase:"I would like a coffee, please.",trans:"Je voudrais un café, s'il vous plaît.",opts:["I would like a coffee, please.","I don't like coffee at all.","Can I have water, please?","She likes tea very much."],ans:0},
+      {phrase:"Where is the train station?",trans:"Où est la gare ?",opts:["Where is the bus stop?","Where is the train station?","When does the train leave?","How far is the station?"],ans:1},
+      {phrase:"My name is Marie and I work in Paris.",trans:"Je m'appelle Marie et je travaille à Paris.",opts:["My name is Marie, I study in Paris.","His name is Mario and he lives in Paris.","My name is Marie and I work in Paris.","Her name is Marie and she visits Paris."],ans:2},
+      {phrase:"I don't understand. Can you repeat?",trans:"Je ne comprends pas. Pouvez-vous répéter ?",opts:["I understand everything.","I don't understand. Can you repeat?","Could you speak slowly?","I need a translator."],ans:1},
+      {phrase:"How much does this cost?",trans:"Combien ça coûte ?",opts:["How much does this cost?","Where can I find this?","When does the shop close?","What size is this?"],ans:0},
+    ],
+    grammarRules: [
+      {title:"1. Présent simple — Affirmation",body:"Verbe à l'infinitif. Pour <strong>he / she / it</strong>, ajoute <strong>-s</strong>.",en:"I work. / She works.",fr:"Je travaille. / Elle travaille."},
+      {title:"2. Négation — Don't / Doesn't",body:"<strong>don't</strong> (I, you, we, they) · <strong>doesn't</strong> (he, she, it).",en:"I don't like coffee. / He doesn't smoke.",fr:"Je n'aime pas le café. / Il ne fume pas."},
+      {title:"3. Articles — A / An / The",body:"<strong>A</strong> (consonne) · <strong>An</strong> (voyelle) · <strong>The</strong> (défini).",en:"A cat, an apple, the car is red.",fr:"Un chat, une pomme, la voiture est rouge."},
+      {title:"4. Présent continu — Be + -ING",body:"Action en cours. <strong>to be</strong> + verbe + <strong>-ing</strong>.",en:"I am eating. / She is working.",fr:"Je mange (là). / Elle travaille (là)."},
+    ],
+    grammarEx: [
+      {q:"Traduis : « Je ne mange pas de viande. »",hint:"(I / don't / eat / meat)",ans:"I don't eat meat",accepted:["i don't eat meat","i do not eat meat"]},
+      {q:"Complète : « She ___ (to work) at 9am. »",hint:"Présent simple, she → +s",ans:"works",accepted:["works"]},
+      {q:"Mets au négatif : « He likes coffee. »",hint:"doesn't",ans:"He doesn't like coffee",accepted:["he doesn't like coffee","he does not like coffee"]},
+      {q:"Traduis : « Je suis en train de lire. »",hint:"I am + verbe-ing",ans:"I am reading",accepted:["i am reading","i'm reading"]},
+      {q:"Article : « ___ apple a day. »",hint:"voyelle",ans:"An",accepted:["an"]},
+    ],
+    phrases: {
+      "👋 Salutations": [
+        {en:"Hello! How are you?",fr:"Bonjour ! Comment allez-vous ?"},
+        {en:"I'm fine, thank you!",fr:"Je vais bien, merci !"},
+        {en:"Nice to meet you.",fr:"Ravie de vous rencontrer."},
+        {en:"See you tomorrow!",fr:"À demain !"},
+        {en:"Have a good day!",fr:"Bonne journée !"},
+      ],
+      "🛒 Shopping": [
+        {en:"How much is this?",fr:"Combien ça coûte ?"},
+        {en:"Can I pay by card?",fr:"Je peux payer par carte ?"},
+        {en:"I'm just looking, thank you.",fr:"Je regarde juste, merci."},
+        {en:"Do you have this in size 38?",fr:"Vous l'avez en taille 38 ?"},
+      ],
+      "🆘 Urgences": [
+        {en:"I need help, please!",fr:"J'ai besoin d'aide !"},
+        {en:"I don't understand.",fr:"Je ne comprends pas."},
+        {en:"Can you speak more slowly?",fr:"Pouvez-vous parler plus lentement ?"},
+        {en:"Where is the hospital?",fr:"Où est l'hôpital ?"},
+      ],
+    },
+  },
+  b1: {
+    name: "B1", badge: "🚀 Intermédiaire B1",
+    welcomeTitle: "Niveau B1 — On monte d'un cran 🚀",
+    welcomeText: "Temps composés, conditionnel, modaux, connecteurs logiques.<br>Tu construis des phrases plus riches et nuancées.",
+    tabs: [['vocab','📚 Vocab'],['quiz','🎯 Quiz'],['listen','🎧 Écoute'],['grammar','✏️ Grammaire'],['phrases','💬 Phrases'],['progress','📊 Progrès']],
+    vocab: [
+      {word:'to achieve',phon:'/əˈtʃiːv/',trans:'accomplir, réussir',cat:'Verbe',theme:'Réussite',exEn:'She achieved all her goals this year.',exFr:'Elle a accompli tous ses objectifs cette année.'},
+      {word:'although',phon:'/ɔːlˈðəʊ/',trans:'bien que, même si',cat:'Connecteur',theme:'Logique',exEn:'Although it was raining, we went out.',exFr:"Bien qu'il pleuvait, nous sommes sortis."},
+      {word:'reliable',phon:'/rɪˈlaɪəbl/',trans:'fiable',cat:'Adjectif',theme:'Qualités',exEn:'He is a reliable colleague.',exFr:"C'est un collègue fiable."},
+      {word:'to handle',phon:'/ˈhændl/',trans:'gérer, traiter',cat:'Verbe',theme:'Travail',exEn:'I can handle this problem alone.',exFr:'Je peux gérer ce problème seule.'},
+      {word:'nevertheless',phon:'/ˌnɛvəðəˈlɛs/',trans:'néanmoins',cat:'Connecteur',theme:'Logique',exEn:'It was hard; nevertheless, she succeeded.',exFr:"C'était dur ; néanmoins, elle a réussi."},
+      {word:'to improve',phon:'/ɪmˈpruːv/',trans:'améliorer',cat:'Verbe',theme:'Progrès',exEn:'I want to improve my English.',exFr:'Je veux améliorer mon anglais.'},
+      {word:'challenging',phon:'/ˈtʃælɪndʒɪŋ/',trans:'difficile, stimulant',cat:'Adjectif',theme:'Travail',exEn:'It was a challenging project.',exFr:"C'était un projet stimulant."},
+      {word:'to require',phon:'/rɪˈkwaɪə/',trans:'exiger, nécessiter',cat:'Verbe',theme:'Travail',exEn:'This job requires patience.',exFr:'Ce travail nécessite de la patience.'},
+      {word:'meanwhile',phon:'/ˈmiːnwaɪl/',trans:'pendant ce temps',cat:'Adverbe',theme:'Temps',exEn:'Meanwhile, I prepared the report.',exFr:"Pendant ce temps, j'ai préparé le rapport."},
+      {word:'thorough',phon:'/ˈθʌrə/',trans:'minutieux, complet',cat:'Adjectif',theme:'Qualités',exEn:'She did a thorough check.',exFr:'Elle a fait une vérification minutieuse.'},
+      {word:'to point out',phon:'/pɔɪnt aʊt/',trans:'souligner, signaler',cat:'Verbe',theme:'Communication',exEn:'He pointed out a mistake.',exFr:'Il a signalé une erreur.'},
+      {word:'unless',phon:'/ənˈlɛs/',trans:'à moins que',cat:'Connecteur',theme:'Logique',exEn:"I won't go unless you come.",exFr:"Je n'irai pas à moins que tu viennes."},
+    ],
+    quiz: [
+      {q:"« I have ___ finished my work. » (déjà)",hint:"Present perfect",opts:["yet","already","since","ago"],ans:1},
+      {q:"Que signifie « although » ?",hint:"Connecteur",opts:["Donc","Bien que","Parce que","Ensuite"],ans:1},
+      {q:"« If it rains, I ___ stay home. »",hint:"1er conditionnel",opts:["will","would","am","stayed"],ans:0},
+      {q:"« She ___ have told me. » (aurait dû)",hint:"Modal + present perfect",opts:["should","must","can","will"],ans:0},
+      {q:"Que signifie « reliable » ?",hint:"Qualité",opts:["Paresseux","Fiable","Rapide","Cher"],ans:1},
+      {q:"« I've lived here ___ 2020. »",hint:"point de départ",opts:["for","since","during","from"],ans:1},
+      {q:"« This task is more ___ than the last. »",hint:"comparatif",opts:["difficult","difficulter","difficultest","most difficult"],ans:0},
+      {q:"Que signifie « to handle » ?",hint:"Verbe",opts:["Lâcher","Gérer","Oublier","Vendre"],ans:1},
+      {q:"« You ___ smoke here. » (interdiction)",hint:"modal",opts:["mustn't","don't have to","needn't","can"],ans:0},
+      {q:"« I wish I ___ more time. » (souhait présent)",hint:"subjonctif",opts:["have","had","will have","having"],ans:1},
+    ],
+    listen: [
+      {phrase:"I've been working here for three years.",trans:"Je travaille ici depuis trois ans.",opts:["I worked here three years ago.","I've been working here for three years.","I will work here in three years.","I work here three days a week."],ans:1},
+      {phrase:"If I had more time, I would travel more.",trans:"Si j'avais plus de temps, je voyagerais plus.",opts:["If I have time, I travel a lot.","When I had time, I travelled.","If I had more time, I would travel more.","I had no time to travel more."],ans:2},
+      {phrase:"You should have told me earlier.",trans:"Tu aurais dû me le dire plus tôt.",opts:["You should tell me earlier.","You should have told me earlier.","You could tell me later.","You must tell me now."],ans:1},
+      {phrase:"Although it was difficult, we managed to finish.",trans:"Bien que ce fût difficile, nous avons réussi à finir.",opts:["It was difficult, so we stopped.","Because it was easy, we finished.","Although it was difficult, we managed to finish.","It wasn't difficult to finish."],ans:2},
+      {phrase:"I'm not sure whether I can make it on time.",trans:"Je ne suis pas sûre de pouvoir arriver à l'heure.",opts:["I'm sure I'll be on time.","I'm not sure whether I can make it on time.","I can't come at all today.","I will definitely be late."],ans:1},
+      {phrase:"Could you let me know as soon as possible?",trans:"Pourriez-vous me prévenir dès que possible ?",opts:["Could you let me know as soon as possible?","Can you tell me later this week?","Would you call me tomorrow morning?","Please send it whenever you want."],ans:0},
+    ],
+    grammarRules: [
+      {title:"1. Present Perfect — have + participe passé",body:"Action passée avec lien au présent. <strong>for</strong> = durée · <strong>since</strong> = point de départ.",en:"I have lived here since 2020.",fr:"Je vis ici depuis 2020."},
+      {title:"2. Premier conditionnel — If + présent, will",body:"Condition réelle / probable dans le futur.",en:"If it rains, I will stay home.",fr:"S'il pleut, je resterai à la maison."},
+      {title:"3. Deuxième conditionnel — If + prétérit, would",body:"Situation hypothétique / irréelle au présent.",en:"If I had money, I would travel.",fr:"Si j'avais de l'argent, je voyagerais."},
+      {title:"4. Modaux — conseil & déduction",body:"<strong>should</strong> (conseil) · <strong>must</strong> (obligation) · <strong>might</strong> (possibilité) · <strong>mustn't</strong> (interdiction).",en:"You should rest. / It might rain.",fr:"Tu devrais te reposer. / Il pourrait pleuvoir."},
+    ],
+    grammarEx: [
+      {q:"Traduis : « Je vis ici depuis 2020. »",hint:"present perfect + since",ans:"I have lived here since 2020",accepted:["i have lived here since 2020","i've lived here since 2020"]},
+      {q:"Complète : « If it ___ (rain), we will cancel. »",hint:"1er conditionnel → présent",ans:"rains",accepted:["rains"]},
+      {q:"Traduis : « Tu aurais dû m'appeler. »",hint:"should have + participe",ans:"You should have called me",accepted:["you should have called me","you should've called me"]},
+      {q:"Complète : « I've worked here ___ five years. »",hint:"durée",ans:"for",accepted:["for"]},
+      {q:"Traduis : « Si j'étais riche, je voyagerais. »",hint:"2e conditionnel",ans:"If I were rich, I would travel",accepted:["if i were rich, i would travel","if i was rich, i would travel","if i were rich i would travel"]},
+    ],
+    phrases: {
+      "💬 Donner son avis": [
+        {en:"In my opinion, this is the best option.",fr:"À mon avis, c'est la meilleure option."},
+        {en:"I see your point, but I disagree.",fr:"Je comprends votre point de vue, mais je ne suis pas d'accord."},
+        {en:"That's a good question.",fr:"C'est une bonne question."},
+        {en:"It depends on the situation.",fr:"Ça dépend de la situation."},
+      ],
+      "🤝 Conversation": [
+        {en:"Sorry, could you say that again?",fr:"Désolée, pourriez-vous répéter ?"},
+        {en:"Let me think about it.",fr:"Laissez-moi y réfléchir."},
+        {en:"I'm not sure I follow you.",fr:"Je ne suis pas sûre de vous suivre."},
+        {en:"That makes sense.",fr:"Ça a du sens / c'est logique."},
+      ],
+      "📅 Organiser": [
+        {en:"Shall we meet at 3pm?",fr:"On se voit à 15h ?"},
+        {en:"I'll get back to you soon.",fr:"Je reviens vers vous bientôt."},
+        {en:"Let's keep in touch.",fr:"Restons en contact."},
+        {en:"Feel free to ask if you need anything.",fr:"N'hésitez pas à demander si besoin."},
+      ],
+    },
+  },
+  pro: {
+    name: "Travail", badge: "⚓ Documentation Import",
+    welcomeTitle: "Anglais métier — Documentation Import ⚓",
+    welcomeText: "Vocabulaire maritime, glossaire, emails types et phrases pro<br>pour la gestion documentaire à l'import.",
+    tabs: [['vocab','📚 Vocab'],['glossary','📖 Glossaire'],['quiz','🎯 Quiz'],['listen','🎧 Écoute'],['phrases','💬 Phrases'],['emails','📧 Emails'],['progress','📊 Progrès']],
+    vocab: [
+      {word:'Bill of Lading',phon:'/bɪl əv ˈleɪdɪŋ/',trans:'connaissement (B/L)',cat:'Document',theme:'Documents',exEn:'The original Bill of Lading is required for release.',exFr:'Le connaissement original est requis pour la mainlevée.'},
+      {word:'Delivery Order',phon:'/dɪˈlɪvəri ˈɔːdə/',trans:'bon à délivrer (BAD)',cat:'Document',theme:'Documents',exEn:'I will issue the Delivery Order after payment.',exFr:"J'émettrai le BAD après paiement."},
+      {word:'consignee',phon:'/ˌkɒnsaɪˈniː/',trans:'destinataire',cat:'Nom',theme:'Acteurs',exEn:'Please confirm the consignee details.',exFr:'Merci de confirmer les coordonnées du destinataire.'},
+      {word:'shipper',phon:'/ˈʃɪpə/',trans:'chargeur, expéditeur',cat:'Nom',theme:'Acteurs',exEn:'The shipper is based in Shanghai.',exFr:'Le chargeur est basé à Shanghai.'},
+      {word:'demurrage',phon:'/dɪˈmʌrɪdʒ/',trans:'surestaries (au terminal)',cat:'Frais',theme:'Frais',exEn:'Demurrage charges apply after free time.',exFr:"Les surestaries s'appliquent après la franchise."},
+      {word:'detention',phon:'/dɪˈtɛnʃən/',trans:'détention (hors terminal)',cat:'Frais',theme:'Frais',exEn:'Detention is charged per day off-terminal.',exFr:'La détention est facturée par jour hors terminal.'},
+      {word:'free time',phon:'/friː taɪm/',trans:'franchise (jours gratuits)',cat:'Délai',theme:'Frais',exEn:'You have 7 days of free time.',exFr:'Vous disposez de 7 jours de franchise.'},
+      {word:'customs clearance',phon:'/ˈkʌstəmz ˈklɪərəns/',trans:'dédouanement',cat:'Procédure',theme:'Douane',exEn:'Customs clearance must be completed first.',exFr:"Le dédouanement doit être effectué d'abord."},
+      {word:'arrival notice',phon:'/əˈraɪvl ˈnəʊtɪs/',trans:"avis d'arrivée",cat:'Document',theme:'Documents',exEn:'Please find the arrival notice attached.',exFr:"Veuillez trouver l'avis d'arrivée ci-joint."},
+      {word:'vessel',phon:'/ˈvɛsl/',trans:'navire',cat:'Nom',theme:'Transport',exEn:'The vessel is expected on Monday.',exFr:'Le navire est attendu lundi.'},
+      {word:'container',phon:'/kənˈteɪnə/',trans:'conteneur',cat:'Nom',theme:'Transport',exEn:'The container is ready for pickup.',exFr:'Le conteneur est prêt pour enlèvement.'},
+      {word:'to release',phon:'/rɪˈliːs/',trans:'donner mainlevée, libérer',cat:'Verbe',theme:'Procédure',exEn:'We cannot release the cargo without payment.',exFr:'Nous ne pouvons pas libérer la marchandise sans paiement.'},
+      {word:'outstanding',phon:'/aʊtˈstændɪŋ/',trans:'en attente, impayé',cat:'Adjectif',theme:'Facturation',exEn:'There is an outstanding balance on this file.',exFr:'Il y a un solde impayé sur ce dossier.'},
+      {word:'empty return',phon:'/ˈɛmpti rɪˈtɜːn/',trans:'retour à vide',cat:'Procédure',theme:'Transport',exEn:'The empty return depot is in Le Havre.',exFr:'Le dépôt de retour à vide est au Havre.'},
+      {word:'port of discharge',phon:'/pɔːt əv dɪsˈtʃɑːdʒ/',trans:'port de déchargement',cat:'Nom',theme:'Transport',exEn:'The port of discharge is Le Havre.',exFr:'Le port de déchargement est Le Havre.'},
+    ],
+    glossary: [
+      {term:'Bill of Lading',abbr:'B/L',fr:'Connaissement',def:'Document de transport qui fait office de contrat, de reçu et de titre de propriété de la marchandise.'},
+      {term:'Sea Waybill',abbr:'SWB',fr:'Lettre de transport maritime',def:"Comme un B/L mais non négociable : pas besoin de l'original pour libérer la marchandise."},
+      {term:'Delivery Order',abbr:'D/O',fr:'Bon à délivrer (BAD)',def:'Document autorisant la remise du conteneur au destinataire, émis après paiement et formalités.'},
+      {term:'Arrival Notice',abbr:'A/N',fr:"Avis d'arrivée",def:'Notification envoyée au destinataire indiquant que la marchandise est arrivée au port.'},
+      {term:'Demurrage',abbr:'DEM',fr:'Surestaries',def:'Frais facturés quand le conteneur reste trop longtemps DANS le terminal après la franchise.'},
+      {term:'Detention',abbr:'DET',fr:'Détention',def:'Frais facturés quand le conteneur reste trop longtemps HORS terminal (chez le client) avant retour à vide.'},
+      {term:'Terminal Handling Charges',abbr:'THC',fr:'Frais de manutention',def:'Frais de manipulation du conteneur au terminal portuaire (chargement / déchargement).'},
+      {term:'Free Time',abbr:'—',fr:'Franchise',def:"Nombre de jours gratuits accordés avant l'application des surestaries / détention."},
+      {term:'Consignee',abbr:'CNEE',fr:'Destinataire',def:'La partie qui reçoit la marchandise, indiquée sur le connaissement.'},
+      {term:'Shipper',abbr:'SHPR',fr:'Chargeur',def:"L'expéditeur de la marchandise, à l'origine de l'envoi."},
+      {term:'Notify Party',abbr:'—',fr:'Partie à notifier',def:"La personne / société à prévenir à l'arrivée de la marchandise (souvent le transitaire)."},
+      {term:'Estimated Time of Arrival',abbr:'ETA',fr:"Heure estimée d'arrivée",def:"Date / heure prévue d'arrivée du navire au port."},
+      {term:'Customs Clearance',abbr:'—',fr:'Dédouanement',def:'Processus de déclaration et de dédouanement de la marchandise auprès de la douane.'},
+      {term:'Telex Release',abbr:'—',fr:'Mainlevée télex',def:"Libération électronique de la marchandise sans présentation du B/L original papier."},
+    ],
+    quiz: [
+      {q:"« Bill of Lading » signifie ?",hint:"Document clé",opts:["Facture","Connaissement","Avis d'arrivée","Manifeste"],ans:1},
+      {q:"« Demurrage » correspond à ?",hint:"Frais",opts:["Détention hors terminal","Surestaries au terminal","Frais de douane","Frais de manutention"],ans:1},
+      {q:"Le « consignee » est ?",hint:"Acteur",opts:["L'expéditeur","Le transitaire","Le destinataire","Le transporteur"],ans:2},
+      {q:"« We cannot ___ the cargo without payment. »",hint:"libérer",opts:["release","receive","return","reduce"],ans:0},
+      {q:"« Free time » désigne ?",hint:"Délai",opts:["Le temps de transit","Les jours de franchise","L'heure d'arrivée","La pause déjeuner"],ans:1},
+      {q:"Le « D/O » (Delivery Order) est ?",hint:"FR : BAD",opts:["La facture","Le bon à délivrer","Le manifeste","Le connaissement"],ans:1},
+      {q:"« Please find the arrival notice ___. »",hint:"email : ci-joint",opts:["attached","attaching","attach","attachment"],ans:0},
+      {q:"« Detention » est facturée quand ?",hint:"localisation conteneur",opts:["Au terminal","Hors terminal, chez le client","Sur le navire","À la douane"],ans:1},
+      {q:"« ETA » signifie ?",hint:"Abréviation",opts:["Heure estimée d'arrivée","Frais de terminal","Taxe à l'import","Avis de retard"],ans:0},
+      {q:"« There is an ___ balance on this file. »",hint:"impayé",opts:["outstanding","standing","understanding","ongoing"],ans:0},
+    ],
+    listen: [
+      {phrase:"The original Bill of Lading is required to release the cargo.",trans:"Le connaissement original est requis pour libérer la marchandise.",opts:["The copy of the invoice is required for customs.","The original Bill of Lading is required to release the cargo.","The delivery order will be sent tomorrow.","The vessel has been delayed by two days."],ans:1},
+      {phrase:"Demurrage charges will apply after the free time expires.",trans:"Les surestaries s'appliqueront après expiration de la franchise.",opts:["Demurrage charges will apply after the free time expires.","Detention charges were waived for this container.","The free time has been extended by three days.","No additional charges will be applied."],ans:0},
+      {phrase:"Could you please confirm the consignee details?",trans:"Pourriez-vous confirmer les coordonnées du destinataire ?",opts:["Could you please confirm the shipper details?","Could you please confirm the consignee details?","Could you please send the invoice copy?","Could you please update the vessel schedule?"],ans:1},
+      {phrase:"The container is now available for pickup.",trans:"Le conteneur est maintenant disponible pour enlèvement.",opts:["The container is now available for pickup.","The container has been returned empty.","The container is still at customs.","The container will arrive next week."],ans:0},
+      {phrase:"We have not yet received your payment.",trans:"Nous n'avons pas encore reçu votre paiement.",opts:["We have just received your payment.","We have not yet received your payment.","We will send you the payment soon.","Your payment was refunded yesterday."],ans:1},
+      {phrase:"Please return the empty container by Friday.",trans:"Veuillez retourner le conteneur vide avant vendredi.",opts:["Please collect the full container on Friday.","Please return the empty container by Friday.","Please confirm the delivery for Friday.","Please send the documents before Friday."],ans:1},
+    ],
+    grammarRules: [],
+    grammarEx: [],
+    phrases: {
+      "📦 Mainlevée & livraison": [
+        {en:"The container is ready for pickup.",fr:"Le conteneur est prêt pour enlèvement."},
+        {en:"We will issue the Delivery Order once payment is confirmed.",fr:"Nous émettrons le BAD une fois le paiement confirmé."},
+        {en:"The original Bill of Lading is required to proceed.",fr:"Le connaissement original est requis pour continuer."},
+        {en:"Customs clearance must be completed before release.",fr:"Le dédouanement doit être effectué avant la mainlevée."},
+      ],
+      "💰 Frais & paiement": [
+        {en:"Demurrage charges will apply after the free time.",fr:"Des surestaries s'appliqueront après la franchise."},
+        {en:"There is an outstanding balance on this file.",fr:"Il y a un solde impayé sur ce dossier."},
+        {en:"Please find the invoice attached.",fr:"Veuillez trouver la facture ci-jointe."},
+        {en:"Could you confirm the payment has been made?",fr:"Pourriez-vous confirmer que le paiement a été effectué ?"},
+      ],
+      "📞 Réclamations & téléphone": [
+        {en:"I understand your concern, let me check the file.",fr:"Je comprends votre préoccupation, je vérifie le dossier."},
+        {en:"Could you please give me the B/L number?",fr:"Pourriez-vous me donner le numéro de connaissement ?"},
+        {en:"I'll get back to you as soon as possible.",fr:"Je reviens vers vous dès que possible."},
+        {en:"Let me transfer you to the right department.",fr:"Je vous transfère au bon service."},
+      ],
+    },
+    emails: [
+      {title:"📩 Avis d'arrivée au destinataire",subject:"Subject: Arrival Notice — B/L No. [XXXXXX]",lines:["Dear Sir or Madam,","Please find attached the arrival notice for your shipment under Bill of Lading No. [XXXXXX].","The vessel [VESSEL NAME] is expected to arrive at Le Havre on [DATE].","Kindly ensure customs clearance is arranged and any outstanding charges are settled prior to release.","Should you have any questions, please do not hesitate to contact us.","Best regards,","[Your name] — Import Documentation"]},
+      {title:"💰 Relance de paiement",subject:"Subject: Outstanding Payment — File [XXXXXX]",lines:["Dear [Customer name],","We have not yet received payment for the charges related to file [XXXXXX].","Please note that the Delivery Order cannot be issued until the balance is settled.","We kindly ask you to proceed with the payment at your earliest convenience to avoid demurrage charges.","Thank you for your prompt attention to this matter.","Best regards,","[Your name]"]},
+      {title:"📦 Confirmation de mainlevée",subject:"Subject: Cargo Release Confirmation — B/L No. [XXXXXX]",lines:["Dear [Customer name],","We are pleased to confirm that the cargo under Bill of Lading No. [XXXXXX] has been released.","The container is now available for pickup at the terminal.","Please remember to return the empty container by [DATE] to avoid detention charges.","Best regards,","[Your name]"]},
+    ],
+  },
+};
+
+let level = 'a1';
+let D = DATA[level];
+const progress = { a1: blankProg(), b1: blankProg(), pro: blankProg() };
+function blankProg(){ return { vocabIndex:0, learnedWords:new Set(), quizIndex:0, quizScore:0, quizTotal:0, quizStreak:0, listenIndex:0, listenDone:0, grammarIndex:0, grammarDone:0, savedPhrases:new Set() }; }
+let glob = { xp:0, streak:1, totalWords:0, totalQuiz:0 };
+function P(){ return progress[level]; }
+
+function addXP(a){ glob.xp+=a; document.getElementById('xp-text').textContent=glob.xp+' XP'; document.getElementById('xp-fill').style.width=Math.min(glob.xp%100,100)+'%'; updateProgress(); }
+function showToast(m,d=2000){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),d); }
+var USER='Farrah';
+var MSG={
+  greet:["Salut "+USER+" ! On s'y met ? 🌟","Contente de te revoir, "+USER+" ! 👋","Prête "+USER+" ? Une carte à la fois 💪","Hello "+USER+" ! Let's learn ! 🇬🇧"],
+  cheer:["Bravo "+USER+" ! 🎉","Tu gères, "+USER+" ! 🔥","Excellent, "+USER+" !","Continue comme ça, "+USER+" ! 💪","Yes "+USER+" ! Parfait 👏"],
+  idle:["Encore un petit effort, "+USER+" 😊","Un mot par jour et tu progresses, "+USER+" !","Tu veux essayer l'écoute, "+USER+" ? 🎧","N'oublie pas ton quiz du jour, "+USER+" ! 🎯","Tu es sur la bonne voie, "+USER+" ⭐"],
+  tip:["Astuce : relis la phrase à voix haute, ça ancre la mémoire 🗣️","Conseil : 10 min par jour valent mieux qu'1h par semaine 📅","Réécoute chaque phrase 2-3 fois avant de répondre 🎧","Note les mots difficiles et réutilise-les le lendemain ✍️","Pense en anglais pour les choses simples du quotidien 💭"],
+  wrong:["Pas grave "+USER+" ! L'erreur fait partie de l'apprentissage 💛","Presque ! Relis bien et réessaie, "+USER+" 💪","Ce n'est rien "+USER+", regarde la bonne réponse et continue 👇","Tout le monde se trompe, "+USER+" ! On apprend comme ça 🌱"]
+};
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+var mascotTimer;
+function mascotSay(m,dur){ var b=document.getElementById('mascot-bubble'); if(!b) return; b.textContent=m; b.classList.add('show'); clearTimeout(mascotTimer); mascotTimer=setTimeout(function(){ b.classList.remove('show'); }, dur||3800); }
+function mascotMistake(){ mascotSay(pick(MSG.wrong),4200); setTimeout(function(){ mascotSay(pick(MSG.tip),5000); }, 4400); }
+function launchConfetti(){ const colors=['#F5C842','#3FAE7D','#4A90D9','#DD5757','#fff','#0E8A8A']; const c=document.getElementById('confetti'); for(let i=0;i<40;i++){ const p=document.createElement('div'); p.className='confetti-piece'; p.style.cssText='left:'+(Math.random()*100)+'%;top:-10px;background:'+colors[Math.floor(Math.random()*colors.length)]+';width:'+(6+Math.random()*8)+'px;height:'+(6+Math.random()*8)+'px;border-radius:'+(Math.random()>.5?'50%':'2px')+';animation-delay:'+(Math.random()*.5)+'s;animation-duration:'+(1+Math.random())+'s;'; c.appendChild(p); setTimeout(()=>p.remove(),2500);} mascotSay(pick(MSG.cheer)); }
+
+function setLevel(lv){
+  level=lv; D=DATA[lv];
+  document.querySelectorAll('.level-btn').forEach(b=>b.classList.toggle('active',b.dataset.level===lv));
+  document.body.classList.toggle('pro-mode', lv==='pro');
+  document.getElementById('welcome-badge').textContent=D.badge;
+  document.getElementById('welcome-title').textContent=D.welcomeTitle;
+  document.getElementById('welcome-text').innerHTML=D.welcomeText;
+  document.getElementById('prog-level-name').textContent=D.name;
+  buildTabs();
+  renderVocab(); renderLearnedGrid(); renderQuiz(); renderListen(); renderGrammar(); renderPhrases();
+  if(lv==='pro'){ renderGlossary(); renderEmails(); }
+  showModule('vocab');
+  updateProgress();
+}
+function buildTabs(){ const t=document.getElementById('tabs'); t.innerHTML=''; D.tabs.forEach(function(pair,i){ const b=document.createElement('button'); b.className='tab'+(i===0?' active':''); b.textContent=pair[1]; b.dataset.mod=pair[0]; b.onclick=function(){ showModule(pair[0]); }; t.appendChild(b); }); }
+function showModule(name){ document.querySelectorAll('.module').forEach(m=>m.classList.remove('active')); const mod=document.getElementById('module-'+name); if(mod) mod.classList.add('active'); document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.mod===name)); if(name==='progress') updateProgress(); }
+
+function renderVocab(){ const v=D.vocab[P().vocabIndex]; document.getElementById('v-word').textContent=v.word; document.getElementById('v-phon').textContent=v.phon; document.getElementById('v-trans').textContent=v.trans; document.getElementById('v-trans').classList.remove('visible'); document.getElementById('v-ex').classList.remove('visible'); document.getElementById('v-cat').textContent=v.cat; document.getElementById('v-ex-en').textContent=v.exEn; document.getElementById('v-ex-fr').textContent=v.exFr; document.getElementById('vocab-theme').textContent=v.theme; const d=document.getElementById('v-dots'); d.innerHTML=''; D.vocab.forEach(function(_,i){ const dot=document.createElement('div'); dot.className='dot'+(i===P().vocabIndex?' active':P().learnedWords.has(i)?' done':''); d.appendChild(dot); }); }
+function revealTranslation(){ document.getElementById('v-trans').classList.add('visible'); document.getElementById('v-ex').classList.add('visible'); speakText(D.vocab[P().vocabIndex].word); }
+function nextVocab(){ const p=P(); if(!p.learnedWords.has(p.vocabIndex)){ p.learnedWords.add(p.vocabIndex); glob.totalWords++; } p.vocabIndex=(p.vocabIndex+1)%D.vocab.length; addXP(5); renderVocab(); renderLearnedGrid(); if(p.learnedWords.size>0 && p.learnedWords.size%5===0){ launchConfetti(); showToast('🎉 +5 XP · Belle progression !'); } else showToast('+5 XP ⚡'); }
+function renderLearnedGrid(){ const g=document.getElementById('vocab-learned-grid'); g.innerHTML=''; const empty=document.getElementById('vocab-empty'); if(P().learnedWords.size===0){ empty.style.display='block'; return; } empty.style.display='none'; P().learnedWords.forEach(function(i){ const v=D.vocab[i]; const chip=document.createElement('div'); chip.className='vocab-chip learned'; chip.innerHTML='<div class="vocab-chip-en">'+v.word+'</div><div class="vocab-chip-fr">'+v.trans+'</div>'; chip.onclick=function(){ speakText(v.word); }; g.appendChild(chip); }); }
+
+function renderGlossary(){ const el=document.getElementById('glossary-list'); el.innerHTML=''; (D.glossary||[]).forEach(function(g){ const d=document.createElement('div'); d.className='gloss-item'; d.innerHTML='<div class="gloss-term">'+g.term+(g.abbr!=='—'?'<span class="gloss-abbr">'+g.abbr+'</span>':'')+'</div><div class="gloss-fr">→ '+g.fr+'</div><div class="gloss-def">'+g.def+'</div>'; d.onclick=function(){ speakText(g.term); }; el.appendChild(d); }); }
+
+function renderQuiz(){ const p=P(), q=D.quiz[p.quizIndex]; document.getElementById('quiz-num').textContent=p.quizIndex+1; document.getElementById('quiz-q').textContent=q.q; document.getElementById('quiz-hint').textContent='💡 '+q.hint; document.getElementById('quiz-score').textContent=p.quizScore+' / '+p.quizTotal; document.getElementById('quiz-streak-display').textContent='🔥 '+p.quizStreak; document.getElementById('next-quiz-btn').style.display='none'; document.getElementById('restart-quiz-btn').style.display='none'; const fb=document.getElementById('quiz-fb'); fb.className='quiz-feedback'; fb.textContent=''; const opts=document.getElementById('quiz-opts'); opts.innerHTML=''; q.opts.forEach(function(opt,i){ const btn=document.createElement('button'); btn.className='quiz-option'; btn.textContent=opt; btn.onclick=function(){ checkQuiz(i,btn,q.ans); }; opts.appendChild(btn); }); }
+function checkQuiz(sel,btn,correct){ const p=P(); const all=document.querySelectorAll('#quiz-opts .quiz-option'); all.forEach(b=>b.classList.add('disabled')); all[correct].classList.add('correct'); const fb=document.getElementById('quiz-fb'); p.quizTotal++; if(sel===correct){ btn.classList.add('correct'); p.quizScore++; p.quizStreak++; glob.totalQuiz++; addXP(10); fb.textContent='✅ Excellent ! +10 XP'; fb.className='quiz-feedback show good'; if(p.quizStreak>=3){ launchConfetti(); showToast('🔥 '+p.quizStreak+' de suite !'); } else showToast('+10 XP ⚡'); } else { btn.classList.add('wrong'); p.quizStreak=0; fb.textContent='❌ Bonne réponse : '+D.quiz[p.quizIndex].opts[correct]; fb.className='quiz-feedback show bad'; mascotMistake(); } document.getElementById('quiz-score').textContent=p.quizScore+' / '+p.quizTotal; document.getElementById('next-quiz-btn').style.display=p.quizIndex<D.quiz.length-1?'inline-block':'none'; document.getElementById('restart-quiz-btn').style.display=p.quizIndex>=D.quiz.length-1?'inline-block':'none'; }
+function nextQuiz(){ P().quizIndex++; renderQuiz(); }
+function restartQuiz(){ const p=P(); p.quizIndex=0; p.quizScore=0; p.quizTotal=0; p.quizStreak=0; renderQuiz(); }
+
+function renderListen(){ const p=P(), ph=D.listen[p.listenIndex]; document.getElementById('audio-phrase').textContent='???'; document.getElementById('audio-phrase').classList.remove('reveal'); document.getElementById('audio-trans').textContent='???'; document.getElementById('audio-trans').classList.remove('reveal'); document.getElementById('audio-player').classList.remove('playing'); const opts=document.getElementById('listen-opts'); opts.innerHTML=''; ph.opts.forEach(function(opt,i){ const btn=document.createElement('button'); btn.className='quiz-option'; btn.textContent=opt; btn.onclick=function(){ checkListen(i,btn,ph.ans); }; opts.appendChild(btn); }); }
+function speakPhrase(slow){ const ph=D.listen[P().listenIndex]; speakText(ph.phrase,slow); document.getElementById('audio-player').classList.add('playing'); setTimeout(function(){ document.getElementById('audio-player').classList.remove('playing'); },3500); }
+function revealPhrase(){ const ph=D.listen[P().listenIndex]; document.getElementById('audio-phrase').textContent=ph.phrase; document.getElementById('audio-phrase').classList.add('reveal'); document.getElementById('audio-trans').textContent=ph.trans; document.getElementById('audio-trans').classList.add('reveal'); }
+function checkListen(sel,btn,correct){ const p=P(); const all=document.querySelectorAll('#listen-opts .quiz-option'); all.forEach(b=>b.classList.add('disabled')); all[correct].classList.add('correct'); if(sel===correct){ btn.classList.add('correct'); p.listenDone++; addXP(15); launchConfetti(); showToast('👂 Parfait ! +15 XP'); revealPhrase(); } else { btn.classList.add('wrong'); showToast('💪 Réécoute encore !'); revealPhrase(); mascotMistake(); } }
+function nextPhrase(){ P().listenIndex=(P().listenIndex+1)%D.listen.length; renderListen(); }
+
+function renderGrammar(){ const rc=document.getElementById('grammar-rules'); rc.innerHTML=''; (D.grammarRules||[]).forEach(function(r){ const d=document.createElement('div'); d.className='grammar-rule'; d.innerHTML='<div class="grammar-rule-title">'+r.title+'</div><p>'+r.body+'</p><div class="grammar-example"><div class="en">'+r.en+'</div><div class="fr">'+r.fr+'</div></div>'; rc.appendChild(d); }); renderGrammarEx(); }
+function renderGrammarEx(){ if(!D.grammarEx||!D.grammarEx.length){ document.getElementById('grammar-q').textContent="Pas d'exercice pour ce niveau."; document.getElementById('grammar-hint').textContent=''; return; } const ex=D.grammarEx[P().grammarIndex]; document.getElementById('grammar-q').textContent=ex.q; document.getElementById('grammar-hint').textContent='💡 '+ex.hint; const inp=document.getElementById('grammar-input'); inp.value=''; inp.className='fill-blank-input'; document.getElementById('grammar-fb').className='quiz-feedback'; document.getElementById('grammar-fb').textContent=''; }
+function checkGrammar(){ if(!D.grammarEx||!D.grammarEx.length) return; const ex=D.grammarEx[P().grammarIndex]; const inp=document.getElementById('grammar-input'); const val=inp.value.trim().toLowerCase(); const fb=document.getElementById('grammar-fb'); if(!val) return; if(ex.accepted.some(a=>val===a.toLowerCase())){ inp.classList.add('correct'); fb.textContent='✅ Bravo ! +10 XP'; fb.className='quiz-feedback show good'; P().grammarDone++; addXP(10); showToast('+10 XP ⚡'); } else { inp.classList.add('wrong'); fb.textContent='❌ Attendu : '+ex.ans; fb.className='quiz-feedback show bad'; mascotMistake(); } }
+function nextGrammarEx(){ if(!D.grammarEx||!D.grammarEx.length) return; P().grammarIndex=(P().grammarIndex+1)%D.grammarEx.length; renderGrammarEx(); }
+
+function renderPhrases(){ const c=document.getElementById('phrases-container'); c.innerHTML=''; Object.keys(D.phrases).forEach(function(cat){ const arr=D.phrases[cat]; const h=document.createElement('div'); h.className='phrase-category'; h.textContent=cat; c.appendChild(h); arr.forEach(function(p,i){ const key=cat+i; const div=document.createElement('div'); div.className='phrase-item'; div.innerHTML='<button class="phrase-speak-btn" title="Écouter">🔊</button><div><div class="phrase-text-en">'+p.en+'</div><div class="phrase-text-fr">'+p.fr+'</div></div><span class="phrase-saved '+(P().savedPhrases.has(key)?'active':'')+'">⭐</span>'; div.querySelector('.phrase-speak-btn').onclick=function(e){ e.stopPropagation(); speakText(p.en); }; div.querySelector('.phrase-saved').onclick=function(e){ e.stopPropagation(); toggleSave(key,e.target); }; c.appendChild(div); }); }); }
+function toggleSave(key,el){ const s=P().savedPhrases; if(s.has(key)){ s.delete(key); el.classList.remove('active'); } else { s.add(key); el.classList.add('active'); addXP(2); showToast('⭐ Sauvegardée !'); } }
+
+function renderEmails(){ const c=document.getElementById('emails-container'); c.innerHTML=''; (D.emails||[]).forEach(function(mail){ const card=document.createElement('div'); card.className='email-card'; let body='<div class="email-title">'+mail.title+'</div><div class="email-subject">'+mail.subject+'</div>'; mail.lines.forEach(function(line){ const safe=line.replace(/"/g,'&quot;'); body+='<div class="email-line"><button data-t="'+safe+'">🔊</button><span>'+line+'</span></div>'; }); card.innerHTML=body; card.querySelectorAll('.email-line button').forEach(function(b){ b.onclick=function(){ speakText(b.dataset.t); }; }); c.appendChild(card); }); }
+
+function speakText(text,slow){ if(!window.speechSynthesis){ showToast('🔇 Audio non dispo ici'); return; } window.speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=slow?0.55:0.85; u.pitch=1; const voices=window.speechSynthesis.getVoices(); const en=voices.find(v=>v.lang.indexOf('en')===0); if(en) u.voice=en; window.speechSynthesis.speak(u); }
+
+function updateProgress(){ const p=P(); const vp=Math.min(Math.round((p.learnedWords.size/D.vocab.length)*100),100); const qp=Math.min(Math.round((p.quizScore/D.quiz.length)*100),100); const lp=Math.min(Math.round((p.listenDone/D.listen.length)*100),100); const gp=(D.grammarEx&&D.grammarEx.length)?Math.min(Math.round((p.grammarDone/D.grammarEx.length)*100),100):0; setBar('p-vocab',vp,'pf-vocab'); setBar('p-quiz',qp,'pf-quiz'); setBar('p-listen',lp,'pf-listen'); setBar('p-grammar',gp,'pf-grammar'); document.getElementById('stat-words').textContent=glob.totalWords; document.getElementById('stat-quiz').textContent=glob.totalQuiz; document.getElementById('stat-xp').textContent=glob.xp; document.getElementById('streak-num').textContent=glob.streak; renderBadges(); saveState(); }
+function setBar(txtId,val,fillId){ document.getElementById(txtId).textContent=val+'%'; document.getElementById(fillId).style.width=val+'%'; }
+function renderBadges(){ const badges=document.getElementById('badges-container'); badges.innerHTML=''; const all=[ {cond:glob.totalWords>=1,icon:'📚',label:'Premier mot'}, {cond:glob.totalWords>=10,icon:'🎓',label:'10 mots'}, {cond:glob.totalQuiz>=5,icon:'🎯',label:'Quiz pro'}, {cond:P().listenDone>=1,icon:'👂',label:'Écoute'}, {cond:glob.xp>=50,icon:'⚡',label:'50 XP'}, {cond:glob.xp>=150,icon:'🏆',label:'150 XP'}, {cond:level==='pro'&&P().learnedWords.size>=5,icon:'⚓',label:'Pro maritime'} ]; all.forEach(function(b){ const d=document.createElement('div'); d.style.cssText='background:'+(b.cond?'var(--accent)':'var(--cream-dark)')+';color:'+(b.cond?'var(--navy)':'var(--text-light)')+';padding:12px;border-radius:12px;text-align:center;font-size:1.5rem;min-width:70px;opacity:'+(b.cond?1:0.5)+';'; d.innerHTML=b.icon+'<div style="font-size:0.66rem;margin-top:4px;font-weight:700;">'+b.label+'</div>'; badges.appendChild(d); }); }
+
+function saveState(){ try{ var d={ xp:glob.xp, streak:glob.streak, totalWords:glob.totalWords, totalQuiz:glob.totalQuiz, lastDay:glob.lastDay, prog:{} }; ['a1','b1','pro'].forEach(function(lv){ var p=progress[lv]; d.prog[lv]={ vocabIndex:p.vocabIndex, learnedWords:Array.from(p.learnedWords), quizIndex:p.quizIndex, quizScore:p.quizScore, quizTotal:p.quizTotal, quizStreak:p.quizStreak, listenIndex:p.listenIndex, listenDone:p.listenDone, grammarIndex:p.grammarIndex, grammarDone:p.grammarDone, savedPhrases:Array.from(p.savedPhrases) }; }); localStorage.setItem('englishup_v2', JSON.stringify(d)); }catch(e){} }
+function loadState(){ try{ var raw=localStorage.getItem('englishup_v2'); if(!raw) return; var d=JSON.parse(raw); glob.xp=d.xp||0; glob.streak=d.streak||1; glob.totalWords=d.totalWords||0; glob.totalQuiz=d.totalQuiz||0; glob.lastDay=d.lastDay||null; if(d.prog){ ['a1','b1','pro'].forEach(function(lv){ if(!d.prog[lv]) return; var s=d.prog[lv], p=progress[lv]; p.vocabIndex=s.vocabIndex||0; p.learnedWords=new Set(s.learnedWords||[]); p.quizIndex=s.quizIndex||0; p.quizScore=s.quizScore||0; p.quizTotal=s.quizTotal||0; p.quizStreak=s.quizStreak||0; p.listenIndex=s.listenIndex||0; p.listenDone=s.listenDone||0; p.grammarIndex=s.grammarIndex||0; p.grammarDone=s.grammarDone||0; p.savedPhrases=new Set(s.savedPhrases||[]); }); } }catch(e){} }
+function updateStreak(){ var today=new Date().toDateString(); if(glob.lastDay===today) return; if(glob.lastDay){ var diff=Math.round((new Date(today)-new Date(glob.lastDay))/86400000); glob.streak = diff===1 ? glob.streak+1 : 1; } glob.lastDay=today; saveState(); }
+
+loadState();
+updateStreak();
+setLevel('a1');
+setTimeout(function(){ mascotSay(pick(MSG.greet),4500); }, 700);
+setInterval(function(){ var b=document.getElementById('mascot-bubble'); if(b && !b.classList.contains('show')) mascotSay(pick(MSG.idle)); }, 35000);
+if(window.speechSynthesis){ window.speechSynthesis.onvoiceschanged=function(){}; }
+
+</script>
+</body>
+</html>
